@@ -1,45 +1,71 @@
-import { Ionicons } from '@expo/vector-icons'; // Menggunakan Ionicons agar logo pasti muncul 
-import { Tabs } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Drawer } from 'expo-router/drawer';
+import { DrawerContentScrollView, DrawerItemList } from '@react-navigation/drawer';
 import React, { useContext } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { AppContext } from '../../context/AppContext';
 
-export default function TabLayout() {
-  const context = useContext(AppContext);
-  
-  if (!context) return null;
-  
-  const { isDarkMode, cart } = context;
+// Komponen Custom untuk isi Sidebar
+function CustomDrawerContent(props: any) {
+  const { isDarkMode, setIsDarkMode } = props;
 
-  // Menghitung total quantity item di keranjang untuk badge [cite: 40, 48, 49]
+  return (
+    <DrawerContentScrollView {...props}>
+      {/* 1. Nama Toko Café Lutece di paling atas */}
+      <View style={styles.drawerHeader}>
+        <Text style={[styles.drawerTitle, { color: isDarkMode ? '#FFF' : '#000' }]}>
+          Café Lutece
+        </Text>
+      </View>
+
+      {/* 2. Garis Tipis Pemisah */}
+      <View style={[styles.separator, { backgroundColor: isDarkMode ? '#555' : '#DDD' }]} />
+
+      {/* 3. Daftar Navigasi (Home, Wishlist, dll) */}
+      <DrawerItemList {...props} />
+
+      {/* 4. Switch Dark Theme di bagian bawah list */}
+      <View style={styles.themeToggleContainer}>
+        <Text style={{ color: isDarkMode ? '#FFF' : '#000' }}>Dark Theme</Text>
+        <Switch 
+          value={isDarkMode} 
+          onValueChange={(value) => setIsDarkMode(value)} 
+        />
+      </View>
+    </DrawerContentScrollView>
+  );
+}
+
+export default function DrawerLayout() {
+  const context = useContext(AppContext);
+  if (!context) return null;
+  const { isDarkMode, setIsDarkMode, cart } = context;
+
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   return (
-    <Tabs
+    <Drawer
+      // Menggunakan komponen custom yang baru dibuat
+      drawerContent={(props) => (
+        <CustomDrawerContent 
+          {...props} 
+          isDarkMode={isDarkMode} 
+          setIsDarkMode={setIsDarkMode} 
+        />
+      )}
       screenOptions={{
-        // Pengaturan Tema Warna sesuai Context [cite: 22, 39]
-        tabBarActiveTintColor: isDarkMode ? '#FFFFFF' : '#007AFF',
-        tabBarStyle: {
-          backgroundColor: isDarkMode ? '#1A1A1A' : '#FFFFFF',
+        headerShown: true,
+        headerStyle: { backgroundColor: isDarkMode ? '#333' : '#F8F8F8' },
+        headerTitleStyle: { color: isDarkMode ? '#FFF' : '#000' },
+        headerTintColor: isDarkMode ? '#FFF' : '#000',
+        drawerStyle: {
+          backgroundColor: isDarkMode ? '#333' : '#FFF',
+          width: 280,
         },
-        headerShown: true, // Aktifkan header untuk Navbar [cite: 37, 40]
-        headerStyle: {
-          backgroundColor: isDarkMode ? '#333333' : '#F8F8F8',
-        },
-        headerTitleStyle: {
-          color: isDarkMode ? '#FFFFFF' : '#000000',
-          fontWeight: 'bold',
-        },
-        headerTitle: "Café Lutece - Court of Fontaine", // Nama Toko [cite: 21, 66]
+        headerTitle: "Café Lutece",
         headerRight: () => (
           <TouchableOpacity style={{ marginRight: 20 }}>
-            {/* Logo Keranjang menggunakan Ionicons  */}
-            <Ionicons 
-              name="cart-outline" 
-              size={28} 
-              color={isDarkMode ? '#FFFFFF' : '#000000'} 
-            />
-            {/* Badge Keranjang jika ada isi  */}
+            <Ionicons name="cart-outline" size={28} color={isDarkMode ? '#FFF' : '#000'} />
             {cartCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>{cartCount}</Text>
@@ -47,41 +73,48 @@ export default function TabLayout() {
             )}
           </TouchableOpacity>
         ),
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <Ionicons size={24} name="home" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <Ionicons size={24} name="search" color={color} />,
-        }}
-      />
-    </Tabs>
+      }}
+    >
+      {/* Menu rute navigasi sesuai instruksi UTS [cite: 38, 128, 129, 130] */}
+      <Drawer.Screen name="index" options={{ drawerLabel: 'Home', title: 'U-Shop' }} />
+      <Drawer.Screen name="wishlist" options={{ drawerLabel: 'Wishlist', title: 'Wishlist' }} />
+      <Drawer.Screen name="history" options={{ drawerLabel: 'History', title: 'History' }} />
+      <Drawer.Screen name="profile" options={{ drawerLabel: 'Profile', title: 'Profile' }} />
+      {/* Halaman explore bisa disembunyikan dari drawer jika tidak perlu */}
+      <Drawer.Screen name="explore" options={{ drawerItemStyle: { display: 'none' } }} />
+    </Drawer>
   );
 }
 
 const styles = StyleSheet.create({
-  badge: {
-    position: 'absolute',
-    right: -6,
-    top: -3,
-    backgroundColor: 'red', // Warna badge merah 
-    borderRadius: 10,
-    width: 18,
-    height: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1,
+  drawerHeader: {
+    padding: 20,
+    paddingTop: 10,
+    alignItems: 'flex-start',
   },
-  badgeText: {
-    color: 'white',
-    fontSize: 10,
+  drawerTitle: {
+    fontSize: 22,
     fontWeight: 'bold',
   },
+  separator: {
+    height: 1,
+    marginHorizontal: 15,
+    marginBottom: 10,
+  },
+  themeToggleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    marginTop: 20,
+    paddingTop: 20,
+    borderTopWidth: 0.5,
+    borderTopColor: '#ccc',
+  },
+  badge: {
+    position: 'absolute', right: -6, top: -3,
+    backgroundColor: 'red', borderRadius: 10,
+    width: 18, height: 18, justifyContent: 'center', alignItems: 'center',
+  },
+  badgeText: { color: 'white', fontSize: 10, fontWeight: 'bold' },
 });
