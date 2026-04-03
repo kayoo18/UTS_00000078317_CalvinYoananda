@@ -3,6 +3,7 @@ import { Drawer } from 'expo-router/drawer';
 import { DrawerContentScrollView, DrawerItemList } from '@react-navigation/drawer';
 import React, { useContext } from 'react';
 import { StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { Link } from 'expo-router'; // PENTING: Tambahkan ini untuk navigasi
 import { AppContext } from '../../context/AppContext';
 
 // Komponen Custom untuk isi Sidebar
@@ -41,6 +42,7 @@ export default function DrawerLayout() {
   if (!context) return null;
   const { isDarkMode, setIsDarkMode, cart } = context;
 
+  // Menghitung total item unik di keranjang untuk badge
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   return (
@@ -62,25 +64,70 @@ export default function DrawerLayout() {
           backgroundColor: isDarkMode ? '#333' : '#FFF',
           width: 280,
         },
+        // Menyesuaikan warna teks label menu agar terlihat di Dark Mode
+        drawerLabelStyle: {
+          color: isDarkMode ? '#FFF' : '#000',
+        },
         headerTitle: "Café Lutece",
         headerRight: () => (
-          <TouchableOpacity style={{ marginRight: 20 }}>
-            <Ionicons name="cart-outline" size={28} color={isDarkMode ? '#FFF' : '#000'} />
-            {cartCount > 0 && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{cartCount}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
+          /* PENTING: Gunakan Link ke /cart supaya tombol bisa diklik */
+          <Link href="/cart" asChild>
+            <TouchableOpacity style={{ marginRight: 20 }}>
+              <Ionicons name="cart-outline" size={28} color={isDarkMode ? '#FFF' : '#000'} />
+              {cartCount > 0 && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{cartCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </Link>
         ),
       }}
     >
-      {/* Menu rute navigasi sesuai instruksi UTS [cite: 38, 128, 129, 130] */}
-      <Drawer.Screen name="index" options={{ drawerLabel: 'Home', title: 'U-Shop' }} />
-      <Drawer.Screen name="wishlist" options={{ drawerLabel: 'Wishlist', title: 'Wishlist' }} />
-      <Drawer.Screen name="history" options={{ drawerLabel: 'History', title: 'History' }} />
-      <Drawer.Screen name="profile" options={{ drawerLabel: 'Profile', title: 'Profile' }} />
-      {/* Halaman explore bisa disembunyikan dari drawer jika tidak perlu */}
+      {/* Definisi Screen Navigasi */}
+      <Drawer.Screen 
+        name="index" 
+        options={{ 
+          drawerLabel: 'Home', 
+          title: 'U-Shop',
+          drawerIcon: ({size}) => <Ionicons name="home-outline" size={size} color={isDarkMode ? '#FFF' : '#000'} />
+        }} 
+      />
+      <Drawer.Screen 
+        name="wishlist" 
+        options={{ 
+          drawerLabel: 'Wishlist', 
+          title: 'Wishlist',
+          drawerIcon: ({size}) => <Ionicons name="star-outline" size={size} color={isDarkMode ? '#FFF' : '#000'} />
+        }} 
+      />
+      <Drawer.Screen 
+        name="history" 
+        options={{ 
+          drawerLabel: 'History', 
+          title: 'History',
+          drawerIcon: ({size}) => <Ionicons name="time-outline" size={size} color={isDarkMode ? '#FFF' : '#000'} />
+        }} 
+      />
+      <Drawer.Screen 
+        name="profile" 
+        options={{ 
+          drawerLabel: 'Profile', 
+          title: 'Profile',
+          drawerIcon: ({size}) => <Ionicons name="person-outline" size={size} color={isDarkMode ? '#FFF' : '#000'} />
+        }} 
+      />
+      
+      {/* Halaman Cart (sebelumnya explore) disembunyikan dari list Drawer tapi tetap bisa diakses lewat Navbar */}
+      <Drawer.Screen 
+        name="cart" 
+        options={{ 
+          drawerItemStyle: { display: 'none' },
+          title: 'Shopping Cart'
+        }} 
+      />
+
+      {/* Jika file explore.tsx masih ada, sembunyikan juga atau hapus jika tidak dipakai */}
       <Drawer.Screen name="explore" options={{ drawerItemStyle: { display: 'none' } }} />
     </Drawer>
   );

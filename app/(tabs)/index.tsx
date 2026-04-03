@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useRef } from 'react';
 import { Dimensions, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Swiper from 'react-native-swiper';
 import { Ionicons } from '@expo/vector-icons'; 
@@ -7,7 +7,6 @@ import { AppContext } from '../../context/AppContext';
 
 const { width } = Dimensions.get('window');
 
-// Data slider
 const sliderItems = [
   { id: 's1', promo: 'Creamy', image: require('../../assets/images/Baba_Au_Rhum1.jpg') },
   { id: 's2', promo: 'Blueberry Special', image: require('../../assets/images/Blueberry_Custard1.jpg') },
@@ -17,7 +16,6 @@ const sliderItems = [
   { id: 's6', promo: 'Opera Classic', image: require('../../assets/images/Opera_Cake1.jpg') },
 ];
 
-// Data produk
 const products = [
   { id: '1', name: 'Baba Au Rhum', price: 4.80, image: require('../../assets/images/Baba_Au_Rhum1.jpg') },
   { id: '2', name: 'Blueberry Custard', price: 4.20, image: require('../../assets/images/Blueberry_Custard1.jpg') },
@@ -29,6 +27,9 @@ const products = [
 
 export default function HomeScreen() {
   const context = useContext(AppContext);
+  // Tambahkan useRef untuk memastikan Swiper dapet akses instance-nya
+  const swiperRef = useRef(null);
+
   if (!context) return null;
   const { isDarkMode, addToCart, addToWishlist, wishlist } = context;
 
@@ -39,14 +40,20 @@ export default function HomeScreen() {
       {/* Fix Slider Section */}
       <View style={styles.sliderContainer}>
         <Swiper 
-          key={sliderItems.length} // Memaksa re-render jika data berubah
+          ref={swiperRef}
+          // PENTING: key harus unik agar dia refresh total saat data/halaman dimuat
+          key={sliderItems.length + (isDarkMode ? 'dark' : 'light')} 
           style={styles.wrapper} 
           autoplay={true} 
-          autoplayTimeout={4} // Berpindah setiap 4 detik
+          autoplayTimeout={4} 
+          autoplayDirection={true}
           activeDotColor="#fff" 
           height={220}
           loop={true}
-          removeClippedSubviews={false} // PENTING: Fix agar muncul di Web
+          // removeClippedSubviews={false} wajib untuk Web
+          removeClippedSubviews={false} 
+          // Agar tidak macet saat disentuh manual
+          automaticallyAdjustContentInsets={true}
         >
           {sliderItems.map((item) => (
             <View key={item.id} style={styles.slide}>
@@ -108,8 +115,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden' 
   },
   sliderImage: { width: width, height: '100%' },
-  promoBadge: { position: 'absolute', bottom: 20, left: 15, backgroundColor: 'rgba(255,255,255,0.7)', padding: 5, borderRadius: 5 },
-  promoText: { fontSize: 22, fontWeight: 'bold', color: '#000' },
+  promoBadge: { position: 'absolute', bottom: 20, left: 15, backgroundColor: 'rgba(255,255,255,0.7)', padding: 7, borderRadius: 2 },
+  promoText: { fontSize: 18, fontWeight: 'bold', color: '#000' },
   gridContainer: { 
     flexDirection: 'row', 
     flexWrap: 'wrap', 
