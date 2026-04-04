@@ -7,52 +7,83 @@ export default function CartScreen() {
   const context = useContext(AppContext);
   if (!context) return null;
 
-  const { cart, addToCart, removeFromCart, clearCart, isDarkMode } = context;
+  // Tambahkan history dan setHistory dari context
+  const { cart, addToCart, removeFromCart, clearCart, isDarkMode, history, setHistory } = context;
   const theme = isDarkMode ? darkStyles : lightStyles;
 
-  // Variabel warna dinamis untuk Stroke dan Simbol
   const dynamicColor = isDarkMode ? '#eee' : '#333';
-
   const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
-  const handleCheckout = () => {
+  // FUNGSI BARU: Generate Transaction ID (3 Huruf + 3 Angka) - Poin 6 UTS
+  const generateTransactionID = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const nums = '0123456789';
+    let letters = '';
+    let digits = '';
+    for (let i = 0; i < 3; i++) {
+      letters += chars.charAt(Math.floor(Math.random() * chars.length));
+      digits += nums.charAt(Math.floor(Math.random() * nums.length));
+    }
+    return letters + digits;
+  };
+
+const handleCheckout = () => {
     if (cart.length === 0) {
       Alert.alert("Oops!", "Keranjang kamu masih kosong.");
       return;
     }
+
+    // 1. Buat object transaksi baru
+    const newTransaction = {
+      id: generateTransactionID(),
+      date: new Date().toLocaleString('id-ID'),
+      items: [...cart],
+      total: totalPrice,
+    };
+
+    // 2. Simpan ke History
+    setHistory([newTransaction, ...history]);
+
+    // 3. LANGSUNG KOSONGKAN KERANJANG DI SINI
+    // Ini yang bikin item langsung hilang dari layar saat popup muncul
+    clearCart();
+
+    // 4. Baru munculkan notifikasi
     Alert.alert(
       "Checkout Berhasil",
-      "Pesanan kamu sedang disiapkan!",
-      [{ text: "OK", onPress: () => clearCart() }]
+      `ID Transaksi: ${newTransaction.id}\nPesanan kamu sedang disiapkan!`,
+      [{ text: "OK" }] // onPress dihapus karena clearCart sudah dipanggil di atas
     );
   };
 
   return (
     <View style={[styles.container, theme.container]}>
       <ScrollView style={{ flex: 1 }}>
-        {cart.map((item) => (
-          <View key={item.id} style={[styles.cartBar, theme.card, { borderBottomColor: isDarkMode ? '#333' : '#eee' }]}>
-            <Image source={item.image} style={styles.productImage} resizeMode="contain" />
-            
-            <View style={styles.infoContainer}>
-              <Text style={[styles.productName, theme.text]}>{item.name}</Text>
-              <Text style={[styles.productPrice, theme.text]}>€ {(item.price * item.quantity).toFixed(2)}</Text>
-            </View>
-
-            {/* View ini sekarang punya borderColor yang dinamis */}
-            <View style={[styles.quantityContainer, { borderColor: dynamicColor }]}>
-              <TouchableOpacity onPress={() => removeFromCart(item.id)} style={styles.qtyBtn}>
-                <Text style={[styles.qtyBtnText, { color: dynamicColor }]}>-</Text>
-              </TouchableOpacity>
-              
-              <Text style={[styles.qtyText, theme.text]}>{item.quantity}</Text>
-              
-              <TouchableOpacity onPress={() => addToCart(item)} style={styles.qtyBtn}>
-                <Text style={[styles.qtyBtnText, { color: dynamicColor }]}>+</Text>
-              </TouchableOpacity>
-            </View>
+        {cart.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Ionicons name="cart-outline" size={80} color={isDarkMode ? '#333' : '#ccc'} />
+            <Text style={[styles.emptyText, theme.text]}>Keranjang masih kosong</Text>
           </View>
-        ))}
+        ) : (
+          cart.map((item) => (
+            <View key={item.id} style={[styles.cartBar, theme.card, { borderBottomColor: isDarkMode ? '#333' : '#eee' }]}>
+              <Image source={item.image} style={styles.productImage} resizeMode="contain" />
+              <View style={styles.infoContainer}>
+                <Text style={[styles.productName, theme.text]}>{item.name}</Text>
+                <Text style={[styles.productPrice, theme.text]}>€ {(item.price * item.quantity).toFixed(2)}</Text>
+              </View>
+              <View style={[styles.quantityContainer, { borderColor: dynamicColor }]}>
+                <TouchableOpacity onPress={() => removeFromCart(item.id)} style={styles.qtyBtn}>
+                  <Text style={[styles.qtyBtnText, { color: dynamicColor }]}>-</Text>
+                </TouchableOpacity>
+                <Text style={[styles.qtyText, theme.text]}>{item.quantity}</Text>
+                <TouchableOpacity onPress={() => addToCart(item)} style={styles.qtyBtn}>
+                  <Text style={[styles.qtyBtnText, { color: dynamicColor }]}>+</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))
+        )}
       </ScrollView>
 
       <View style={[styles.summaryContainer, theme.card]}>
@@ -60,7 +91,6 @@ export default function CartScreen() {
           <Text style={[styles.summaryLabel, theme.text]}>Total</Text>
           <Text style={[styles.summaryTotal, theme.text]}>€ {totalPrice.toFixed(2)}</Text>
         </View>
-
         <TouchableOpacity style={styles.checkoutBtn} onPress={handleCheckout}>
           <Text style={styles.checkoutText}>Checkout</Text>
         </TouchableOpacity>
@@ -71,6 +101,8 @@ export default function CartScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 100 },
+  emptyText: { marginTop: 10, fontSize: 16, opacity: 0.5 },
   cartBar: {
     flexDirection: 'row',
     alignItems: 'center',
