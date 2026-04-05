@@ -4,6 +4,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AppContext } from '../../context/AppContext';
 import { Ionicons } from '@expo/vector-icons';
 
+// ProjectUTS - Calvin Yoananda - 00000078317
+
 export default function HistoryDetailScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();

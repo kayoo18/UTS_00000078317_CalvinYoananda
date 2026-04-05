@@ -2,8 +2,9 @@ import React, { useContext, useEffect, useRef } from 'react';
 import { Dimensions, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Swiper from 'react-native-swiper';
 import { Ionicons } from '@expo/vector-icons'; 
-
 import { AppContext } from '../../context/AppContext';
+
+// ProjectUTS - Calvin Yoananda - 00000078317
 
 const { width } = Dimensions.get('window');
 
@@ -41,7 +42,7 @@ export default function HomeScreen() {
       <View style={styles.sliderContainer}>
         <Swiper 
           ref={swiperRef}
-          // PENTING: key harus unik agar dia refresh total saat data/halaman dimuat
+          // key harus unik agar dia refresh total saat data/halaman dimuat
           key={sliderItems.length + (isDarkMode ? 'dark' : 'light')} 
           style={styles.wrapper} 
           autoplay={true} 
@@ -50,7 +51,6 @@ export default function HomeScreen() {
           activeDotColor="#fff" 
           height={220}
           loop={true}
-          // removeClippedSubviews={false} wajib untuk Web
           removeClippedSubviews={false} 
           // Agar tidak macet saat disentuh manual
           automaticallyAdjustContentInsets={true}

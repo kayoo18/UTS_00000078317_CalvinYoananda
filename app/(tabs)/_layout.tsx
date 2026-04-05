@@ -3,8 +3,10 @@ import { Drawer } from 'expo-router/drawer';
 import { DrawerContentScrollView, DrawerItemList } from '@react-navigation/drawer';
 import React, { useContext } from 'react';
 import { StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
-import { Link } from 'expo-router'; // PENTING: Tambahkan ini untuk navigasi
+import { Link } from 'expo-router';
 import { AppContext } from '../../context/AppContext';
+
+// ProjectUTS - Calvin Yoananda - 00000078317
 
 // Komponen Custom untuk isi Sidebar
 function CustomDrawerContent(props: any) {
@@ -25,9 +27,9 @@ function CustomDrawerContent(props: any) {
       {/* 3. Daftar Navigasi (Home, Wishlist, dll) */}
       <DrawerItemList {...props} />
 
-      {/* 4. Switch Dark Theme di bagian bawah list */}
+      {/* 4. Switch Theme di bagian bawah list */}
       <View style={styles.themeToggleContainer}>
-        <Text style={{ color: isDarkMode ? '#FFF' : '#000' }}>Dark Theme</Text>
+        <Text style={{ color: isDarkMode ? '#FFF' : '#000' }}>Switch Theme</Text>
         <Switch 
           value={isDarkMode} 
           onValueChange={(value) => setIsDarkMode(value)} 
@@ -47,7 +49,6 @@ export default function DrawerLayout() {
 
   return (
     <Drawer
-      // Menggunakan komponen custom yang baru dibuat
       drawerContent={(props) => (
         <CustomDrawerContent 
           {...props} 
@@ -70,7 +71,7 @@ export default function DrawerLayout() {
         },
         headerTitle: "Café Lutece",
         headerRight: () => (
-          /* PENTING: Gunakan Link ke /cart supaya tombol bisa diklik */
+          /* Gunakan Link ke /cart supaya tombol bisa diklik */
           <Link href="/cart" asChild>
             <TouchableOpacity style={{ marginRight: 20 }}>
               <Ionicons name="cart-outline" size={28} color={isDarkMode ? '#FFF' : '#000'} />
@@ -118,7 +119,7 @@ export default function DrawerLayout() {
         }} 
       />
       
-      {/* Halaman Cart (sebelumnya explore) disembunyikan dari list Drawer tapi tetap bisa diakses lewat Navbar */}
+      {/* Halaman Cart disembunyikan dari list Drawer tapi tetap bisa diakses lewat Navbar */}
       <Drawer.Screen 
         name="cart" 
         options={{ 
@@ -126,8 +127,6 @@ export default function DrawerLayout() {
           title: 'Shopping Cart'
         }} 
       />
-
-      {/* Jika file explore.tsx masih ada, sembunyikan juga atau hapus jika tidak dipakai */}
       <Drawer.Screen name="explore" options={{ drawerItemStyle: { display: 'none' } }} />
     </Drawer>
   );

@@ -1,8 +1,10 @@
-import React, { useContext } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
-import { AppContext } from '../../context/AppContext';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React, { useContext } from 'react';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppContext } from '../../context/AppContext';
+
+// ProjectUTS - Calvin Yoananda - 00000078317
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -29,7 +31,7 @@ export default function ProfileScreen() {
         {/* Foto Profil dengan Stroke Putih (Overlap ke Banner) */}
         <View style={styles.avatarWrapper}>
           <Image 
-            source={require('../../assets/images/SW.jpg')} // Ganti dengan file foto kamu
+            source={require('../../assets/images/Calvin.jpg')} // Ganti dengan file foto kamu
             style={styles.avatarImage} 
           />
         </View>

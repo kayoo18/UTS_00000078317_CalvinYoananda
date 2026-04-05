@@ -1,6 +1,8 @@
 import React, { createContext, ReactNode, useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
+// ProjectUTS - Calvin Yoananda - 00000078317
+
 // 1. Definisikan tipe datanya agar fungsi baru terdaftar
 interface AppContextType {
   isDarkMode: boolean;
@@ -43,7 +45,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  // Fungsi Kurang Quantity (Hapus jika 0) - Sesuai Poin 5 Instruksi UTS
+  // Fungsi Kurang Quantity (Hapus jika 0)
   const removeFromCart = (productId: string) => {
     setCart((prevCart) => {
       const existingItem = prevCart.find((item) => item.id === productId);

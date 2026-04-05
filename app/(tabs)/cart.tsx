@@ -3,18 +3,18 @@ import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity, Alert } fr
 import { AppContext } from '../../context/AppContext';
 import { Ionicons } from '@expo/vector-icons';
 
+// ProjectUTS - Calvin Yoananda - 00000078317
+
 export default function CartScreen() {
   const context = useContext(AppContext);
   if (!context) return null;
 
-  // Tambahkan history dan setHistory dari context
   const { cart, addToCart, removeFromCart, clearCart, isDarkMode, history, setHistory } = context;
   const theme = isDarkMode ? darkStyles : lightStyles;
 
   const dynamicColor = isDarkMode ? '#eee' : '#333';
   const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
-  // FUNGSI BARU: Generate Transaction ID (3 Huruf + 3 Angka) - Poin 6 UTS
   const generateTransactionID = () => {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const nums = '0123456789';
@@ -27,13 +27,12 @@ export default function CartScreen() {
     return letters + digits;
   };
 
-const handleCheckout = () => {
+  const handleCheckout = () => {
     if (cart.length === 0) {
       Alert.alert("Oops!", "Keranjang kamu masih kosong.");
       return;
     }
 
-    // 1. Buat object transaksi baru
     const newTransaction = {
       id: generateTransactionID(),
       date: new Date().toLocaleString('id-ID'),
@@ -41,18 +40,13 @@ const handleCheckout = () => {
       total: totalPrice,
     };
 
-    // 2. Simpan ke History
     setHistory([newTransaction, ...history]);
-
-    // 3. LANGSUNG KOSONGKAN KERANJANG DI SINI
-    // Ini yang bikin item langsung hilang dari layar saat popup muncul
     clearCart();
 
-    // 4. Baru munculkan notifikasi
     Alert.alert(
       "Checkout Berhasil",
       `ID Transaksi: ${newTransaction.id}\nPesanan kamu sedang disiapkan!`,
-      [{ text: "OK" }] // onPress dihapus karena clearCart sudah dipanggil di atas
+      [{ text: "OK" }]
     );
   };
 
@@ -86,11 +80,28 @@ const handleCheckout = () => {
         )}
       </ScrollView>
 
+      {/* Bagian Summary dengan Detail Produk */}
       <View style={[styles.summaryContainer, theme.card]}>
+        {cart.length > 0 && (
+          <View style={styles.orderSummaryList}>
+            <Text style={[styles.orderSummaryTitle, theme.text]}>Order Summary:</Text>
+            {cart.map((item) => (
+              <View key={item.id} style={styles.summaryItemRow}>
+                <Text style={[styles.summaryItemName, theme.text]} numberOfLines={1}>
+                  {item.name}
+                </Text>
+                <Text style={[styles.summaryItemQty, theme.text]}>x{item.quantity}</Text>
+              </View>
+            ))}
+            <View style={[styles.summaryDivider, { backgroundColor: isDarkMode ? '#444' : '#eee' }]} />
+          </View>
+        )}
+
         <View style={styles.summaryLine}>
           <Text style={[styles.summaryLabel, theme.text]}>Total</Text>
           <Text style={[styles.summaryTotal, theme.text]}>€ {totalPrice.toFixed(2)}</Text>
         </View>
+
         <TouchableOpacity style={styles.checkoutBtn} onPress={handleCheckout}>
           <Text style={styles.checkoutText}>Checkout</Text>
         </TouchableOpacity>
@@ -128,24 +139,37 @@ const styles = StyleSheet.create({
     justifyContent: 'center', 
     alignItems: 'center' 
   },
-  qtyBtnText: { 
-    fontSize: 20, 
-    fontWeight: 'bold', 
-  },
-  qtyText: { 
-    marginHorizontal: 12, 
-    fontWeight: 'bold', 
-    fontSize: 16 
-  },
+  qtyBtnText: { fontSize: 20, fontWeight: 'bold' },
+  qtyText: { marginHorizontal: 12, fontWeight: 'bold', fontSize: 16 },
+  
   summaryContainer: {
     padding: 20,
     borderTopLeftRadius: 25,
     borderTopRightRadius: 25,
-    elevation: 10,
+    elevation: 20,
     shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
+    shadowOpacity: 0.2,
+    shadowRadius: 15,
   },
+  // Style Baru untuk List Ringkasan
+  orderSummaryList: {
+    marginBottom: 15,
+  },
+  orderSummaryTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginBottom: 8,
+    opacity: 0.6,
+  },
+  summaryItemRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  summaryItemName: { fontSize: 14, flex: 1 },
+  summaryItemQty: { fontSize: 14, fontWeight: 'bold', marginLeft: 10 },
+  summaryDivider: { height: 1, marginVertical: 12 },
+
   summaryLine: {
     flexDirection: 'row',
     justifyContent: 'space-between',

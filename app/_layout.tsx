@@ -8,6 +8,8 @@ import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { useContext } from 'react';
 
+// ProjectUTS - Calvin Yoananda - 00000078317
+
 // 1. Import Provider dan Context yang sudah kita buat
 import { AppProvider, AppContext } from '../context/AppContext'; 
 
@@ -15,7 +17,6 @@ export const unstable_settings = {
   anchor: '(tabs)',
 };
 
-// Kita buat komponen wrapper agar bisa menggunakan useContext di dalam ThemeProvider
 function RootLayoutContent() {
   const context = useContext(AppContext);
   
@@ -35,7 +36,6 @@ function RootLayoutContent() {
 
 export default function RootLayout() {
   return (
-    /* 2. Bungkus seluruh aplikasi dengan AppProvider sesuai instruksi UTS [cite: 22] */
     <AppProvider>
       <RootLayoutContent />
     </AppProvider>

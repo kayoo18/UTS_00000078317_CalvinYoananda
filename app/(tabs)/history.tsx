@@ -4,6 +4,8 @@ import { useRouter } from 'expo-router';
 import { AppContext } from '../../context/AppContext';
 import { Ionicons } from '@expo/vector-icons';
 
+// ProjectUTS - Calvin Yoananda - 00000078317
+
 export default function HistoryScreen() {
   const router = useRouter(); 
   const context = useContext(AppContext);

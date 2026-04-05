@@ -1,8 +1,10 @@
-import React, { useContext } from 'react';
-import { View, Text, StyleSheet, Image, Animated, TouchableOpacity } from 'react-native';
-import { GestureHandlerRootView, Swipeable } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
+import React, { useContext } from 'react';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { GestureHandlerRootView, Swipeable } from 'react-native-gesture-handler';
 import { AppContext } from '../../context/AppContext';
+
+// ProjectUTS - Calvin Yoananda - 00000078317
 
 export default function WishlistScreen() {
   const context = useContext(AppContext);
@@ -35,7 +37,7 @@ export default function WishlistScreen() {
     if (type === 'cart') {
       addToCart(item); // Masukkan ke keranjang
     }
-    addToWishlist(item); // Karena fungsi kita toggle, ini akan menghapusnya dari wishlist
+    addToWishlist(item); // Kaini akan menghapusnya dari wishlist
   };
 
   return (
